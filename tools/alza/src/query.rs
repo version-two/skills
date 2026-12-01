@@ -3,6 +3,8 @@ use std::sync::LazyLock;
 
 use regex::Regex;
 use serde_json::{Value, json};
+use unicode_normalization::UnicodeNormalization;
+use unicode_normalization::char::is_combining_mark;
 use url::Url;
 
 use crate::error::Error;
@@ -175,6 +177,27 @@ impl Query {
 
 fn norm(s: &str) -> String {
     s.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
+}
+
+fn fold(s: &str) -> String {
+    norm(s).nfd().filter(|c| !is_combining_mark(*c)).collect()
+}
+
+/// Keeps the producers, branches and params containing any of `needles`, ignoring case and diacritics: in the
+/// name, or for a param also in its group or one of its value labels.
+pub fn narrow(filters: &mut Filters, needles: &[String]) -> Result<(), Error> {
+    let needles: Vec<String> = needles.iter().map(|n| fold(n)).collect();
+    if needles.iter().any(String::is_empty) {
+        return Err(Error::InvalidQuery("--match needs a text to look for".into()));
+    }
+    let hit = |text: &str| {
+        let text = fold(text);
+        needles.iter().any(|n| text.contains(n.as_str()))
+    };
+    filters.producers.retain(|p| hit(&p.name));
+    filters.branches.retain(|b| hit(&b.name));
+    filters.params.retain(|p| hit(&p.name) || hit(&p.group) || p.values.iter().any(|v| hit(&v.label)));
+    Ok(())
 }
 
 fn listed<T>(items: &[T], label: impl Fn(&T) -> String) -> String {
@@ -428,6 +451,34 @@ mod tests {
         let mut q = query();
         (q.stock, q.branches) = (Stock::Alza, vec![5]);
         assert!(rejected(&q).contains("unknown branch"));
+    }
+
+    #[test]
+    fn narrows_filters_ignoring_case_and_diacritics() {
+        let narrowed = |needles: &[&str]| {
+            let mut f = filters();
+            narrow(&mut f, &needles.iter().map(|n| n.to_string()).collect::<Vec<_>>()).unwrap();
+            f
+        };
+        let f = narrowed(&["operacnej PAMATE"]);
+        assert_eq!(f.params.iter().map(|p| p.id).collect::<Vec<_>>(), vec![70]);
+        assert!(f.producers.is_empty() && f.branches.is_empty());
+
+        let f = narrowed(&["oled"]);
+        assert!(f.params.iter().any(|p| p.id == 102 && p.values.len() > 1));
+
+        let f = narrowed(&["lenovo", "apple"]);
+        assert_eq!(
+            f.producers.iter().map(|p| p.name.as_str()).collect::<Vec<_>>(),
+            vec!["Apple", "Lenovo", "Apple Refurbished", "Lenovo Refurbished"]
+        );
+
+        let all = filters();
+        let f = narrowed(&["zzz-no-such-filter"]);
+        assert!(f.producers.is_empty() && f.params.is_empty());
+        assert_eq!((f.price_min, f.price_max), (all.price_min, all.price_max));
+
+        assert!(matches!(narrow(&mut filters(), &["  ".to_string()]), Err(Error::InvalidQuery(_))));
     }
 
     #[test]

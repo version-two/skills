@@ -52,7 +52,8 @@ Searches by text, or with `--category` lists a category. The Alza API cannot sco
 | `-n, --limit N` | – | default 25; fetches as many 25-item pages as needed |
 | `--offset N` | `page` | skips N listings in Alza's order |
 | `--details` | – | also fetches every listing's product detail (adds `details: [...]`) |
-| `--concurrency N` | – | parallel product fetches, default 4 |
+| `--concurrency N` | – | parallel requests for result pages and product fetches, default 4 |
+| `--fields LIST` | – | print only these fields of each listing (or product with `--details`), see below |
 
 `--param` takes `KEY=VALUE` for checkbox filters (repeat the flag to select several values) or `KEY=FROM..TO` for sliders, with either side optional. `KEY` is the filter id or its exact name; values are value ids / raw numbers or exact labels. Slider numbers use the filter's raw unit (RAM `16 GB` is `16384`), so labels are easier: `--param "Veľkosť operačnej pamäte RAM=16 GB.."`. Unknown producers, filters or values fail with the valid options listed.
 
@@ -70,13 +71,23 @@ Review stats (in `product`) have `average: null` while a product has no ratings,
 
 Without `REF`, the top level. Each child has `name`, `ref`, `category {id, type, type_id}`, `section` and `url`. A `section` is a landing page that groups subcategories: browse it with `alza categories REF`, it has no product list of its own. Promotions appear as `ID:ACTION:N` refs and list like any category.
 
-### `alza filters [QUERY] [-c REF]`
+### `alza filters [QUERY] [-c REF] [-m TEXT]`
 
 The filters Alza offers for a search text or a category: `producers` (id, name, count), `branches` (showrooms), `params` (id, group, name, `checkbox`/`slider`, values with label and count) and the price range.
 
+A category has dozens of filters with hundreds of values (about 110 kB of JSON for notebooks). `-m, --match TEXT` (repeatable) keeps only the producers, branches and params that contain one of the texts, ignoring case and diacritics: in the name, or for a param also in its group or a value label. `alza filters -c 18842920 -m pamat -m oled` returns the RAM and panel-type filters with all their values. The price range is not narrowed.
+
+### `--fields`
+
+`search`, `product`, `reviews` and `categories` take `--fields id,name,price.amount,…` to print only those fields of each item, in the order given. Dots reach into nested objects and through arrays (`parameters.parameters.name`). The surrounding document (`total`, `offset`, …) is kept, except that `search` leaves out `related_categories`. With `search --details` the fields apply to the products and the `listings` array is left out too. An unknown field fails with the available names; `--fields` cannot be combined with `-f table`.
+
 ### Global flags
 
-`-s, --site cz|sk|hu|at|de` (default `sk`, or the site of a URL argument), `--lang cs|sk|en|de|hu` (response language, default the site's own; alza.at uses `de` like the app), `-f, --format json|jsonl|table`, `--delay-ms` (minimum gap between requests, default 300), `--timeout` (seconds, default 30).
+`-s, --site cz|sk|hu|at|de` (default `sk`, or the site of a URL argument), `--lang cs|sk|en|de|hu` (response language, default the site's own; alza.at uses `de` like the app), `-f, --format json|jsonl|table`, `--delay-ms` and `--burst` (request pacing, below), `--timeout` (seconds, default 30).
+
+`json` is one document, indented on a terminal and compact when piped or captured.
+
+Pacing: the first `--burst` requests (default 8) go out without waiting, after that one per `--delay-ms` (default 100); idle time restores the burst. A product, a review page or a filtered category search fits inside the burst. `--burst 1` spaces every request, `--delay-ms 0` turns pacing off.
 
 `jsonl` prints one object per line: listings (or products with `--details`), products, reviews, category children, or filter entries tagged with `type`.
 
@@ -94,7 +105,7 @@ Errors go to stderr as `{"error": code, "message": ...}` with a non-zero exit co
 |---|---|---|
 | 2 | `invalid_query`, `invalid_product` | bad arguments, unknown filter/producer/category, section used as a listing |
 | 3 | `product_gone` | Alza reports the product does not exist |
-| 4 | `http_error`, `transport_error`, `api_error` | network failure, non-2xx response (a 403 is usually Cloudflare) after 3 attempts for 429/5xx/timeouts, or an in-band API error |
+| 4 | `http_error`, `transport_error`, `api_error` | network failure, non-2xx response (a 403 is usually Cloudflare) after 3 attempts for 429/5xx/timeouts, or an in-band API error. A `Retry-After` is honoured up to 30 s; a longer one ends the retries at once |
 | 5 | `parse_error` | the API response changed shape; nothing partial is returned |
 
 ## Examples
@@ -104,8 +115,10 @@ alza search "thinkpad" -o price-asc -n 10 -f table
 alza search -c 18842920 --producer Lenovo --param "Veľkosť operačnej pamäte RAM=32 GB.." --param "Typ panela=OLED" --price-max 2500
 alza search -c 18842920 --condition open-box --condition used --stock alza -o price-asc
 alza search iphone -s cz --lang en --discounted
+alza search "thinkpad" -n 50 --fields id,name,price.amount,availability
 alza categories 18890188 -f table
 alza filters -c 18842920 -f table
+alza filters -c 18842920 -m pamat -m oled
 alza product https://www.alza.sk/iphone-15-128-gb-cierny-d7927612.htm
 alza reviews 7927612 -n 50
 ```

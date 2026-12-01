@@ -3,9 +3,8 @@ use std::time::Duration;
 
 use futures::{StreamExt, TryStreamExt, stream};
 use reqwest::StatusCode;
+use reqwest::header::{HeaderMap, RETRY_AFTER};
 use serde_json::{Value, json};
-use tokio::sync::Mutex;
-use tokio::time::Instant;
 use url::Url;
 
 use crate::api::Envelope;
@@ -15,27 +14,72 @@ use crate::model::{
 };
 use crate::parse::{self, CategoryPage};
 use crate::query::{self, PAGE_SIZE, Query, Resolved};
+use crate::throttle::Throttle;
 
 const APP_VERSION: &str = "2026.9.0;450;0;cz.alza.eshop";
 const DEVICE: &str = "samsung/SM-S918B;14";
 const MAX_ATTEMPTS: u32 = 3;
+const MAX_RETRY_WAIT: Duration = Duration::from_secs(30);
 
 pub struct Client {
     http: reqwest::Client,
     lang: Option<Lang>,
-    min_interval: Duration,
-    last_request: Mutex<Option<Instant>>,
+    throttle: Throttle,
 }
 
 struct Fetched {
     status: StatusCode,
+    retry_after: Option<Duration>,
     body: String,
 }
 
+fn retry_after(headers: &HeaderMap) -> Option<Duration> {
+    headers.get(RETRY_AFTER)?.to_str().ok()?.trim().parse().ok().map(Duration::from_secs)
+}
+
+/// How long to wait before retrying a 429 or 5xx response; `None` when it is final. A `Retry-After` beyond
+/// `MAX_RETRY_WAIT` is final too: retrying sooner than the server asked only prolongs the block.
+fn retry_pause(status: StatusCode, retry_after: Option<Duration>, attempt: u32) -> Option<Duration> {
+    if attempt >= MAX_ATTEMPTS || !(status == StatusCode::TOO_MANY_REQUESTS || status.is_server_error()) {
+        return None;
+    }
+    let pause = backoff(attempt).max(retry_after.unwrap_or_default());
+    (pause <= MAX_RETRY_WAIT).then_some(pause)
+}
+
+fn backoff(attempt: u32) -> Duration {
+    Duration::from_millis(1000 << (attempt - 1))
+}
+
+struct Collected {
+    listings: Vec<Listing>,
+    seen: HashSet<u64>,
+    limit: usize,
+}
+
+impl Collected {
+    /// Returns whether another page is needed.
+    fn absorb(&mut self, page: Page, skip: usize, page_no: u64) -> Result<bool, Error> {
+        let got = page.listings.len();
+        let remaining = self.limit.saturating_sub(self.listings.len());
+        self.listings.extend(page.listings.into_iter().skip(skip).filter(|l| self.seen.insert(l.id)).take(remaining));
+        if self.listings.len() >= self.limit || !page.has_next {
+            return Ok(false);
+        }
+        if got == 0 {
+            return Err(Error::Parse {
+                url: format!("page {page_no}"),
+                reason: "API reported more results but returned an empty page".into(),
+            });
+        }
+        Ok(true)
+    }
+}
+
 impl Client {
-    pub fn new(timeout: Duration, min_interval: Duration, lang: Option<Lang>) -> Self {
+    pub fn new(timeout: Duration, min_interval: Duration, burst: u32, lang: Option<Lang>) -> Self {
         let http = reqwest::Client::builder().timeout(timeout).build().expect("reqwest client builds with static config");
-        Self { http, lang, min_interval, last_request: Mutex::new(None) }
+        Self { http, lang, throttle: Throttle::new(min_interval, burst) }
     }
 
     fn lang(&self, site: Site) -> Lang {
@@ -48,48 +92,39 @@ impl Client {
         format!("okhttp/5.2.1;{DEVICE};{};{APP_VERSION}", self.lang(site).tag().replace('-', "_"))
     }
 
-    async fn throttle(&self) {
-        let mut last = self.last_request.lock().await;
-        if let Some(t) = *last {
-            let next = t + self.min_interval;
-            if next > Instant::now() {
-                tokio::time::sleep_until(next).await;
-            }
-        }
-        *last = Some(Instant::now());
+    async fn attempt(&self, site: Site, url: &Url, payload: Option<&[u8]>) -> Result<Fetched, reqwest::Error> {
+        let req = match payload {
+            Some(p) => self.http.post(url.clone()).header("Content-Type", "application/json").body(p.to_vec()),
+            None => self.http.get(url.clone()),
+        };
+        let resp = req
+            .header("User-Agent", self.user_agent(site))
+            .header("Accept", "application/json")
+            .header("Accept-Language", self.lang(site).tag())
+            .send()
+            .await?;
+        let status = resp.status();
+        let retry_after = retry_after(resp.headers());
+        Ok(Fetched { status, retry_after, body: resp.text().await? })
     }
 
     /// Retries transport errors, 429 and 5xx; any other status is returned for the caller to judge.
     async fn send(&self, site: Site, url: &Url, body: Option<&Value>) -> Result<Fetched, Error> {
+        let payload = body.map(|b| serde_json::to_vec(b).expect("request body serializes"));
         let mut attempt = 0;
         loop {
             attempt += 1;
-            self.throttle().await;
-            let mut req = match body {
-                Some(b) => self
-                    .http
-                    .post(url.clone())
-                    .header("Content-Type", "application/json")
-                    .body(serde_json::to_vec(b).expect("request body serializes")),
-                None => self.http.get(url.clone()),
+            self.throttle.acquire().await;
+            let outcome = self.attempt(site, url, payload.as_deref()).await;
+            let pause = match &outcome {
+                Ok(f) => retry_pause(f.status, f.retry_after, attempt),
+                Err(e) => ((e.is_timeout() || e.is_connect() || e.is_request() || e.is_body()) && attempt < MAX_ATTEMPTS)
+                    .then(|| backoff(attempt)),
             };
-            req = req
-                .header("User-Agent", self.user_agent(site))
-                .header("Accept", "application/json")
-                .header("Accept-Language", self.lang(site).tag());
-            let result = req.send().await;
-            let retryable = match &result {
-                Ok(r) => r.status() == StatusCode::TOO_MANY_REQUESTS || r.status().is_server_error(),
-                Err(e) => e.is_timeout() || e.is_connect() || e.is_request(),
-            };
-            if retryable && attempt < MAX_ATTEMPTS {
-                tokio::time::sleep(Duration::from_millis(1000 * 2u64.pow(attempt - 1))).await;
-                continue;
+            match pause {
+                Some(pause) => tokio::time::sleep(pause).await,
+                None => return outcome.map_err(|source| Error::Transport { url: url.to_string(), source }),
             }
-            let resp = result.map_err(|source| Error::Transport { url: url.to_string(), source })?;
-            let status = resp.status();
-            let text = resp.text().await.map_err(|source| Error::Transport { url: url.to_string(), source })?;
-            return Ok(Fetched { status, body: text });
         }
     }
 
@@ -196,11 +231,22 @@ impl Client {
         )))
     }
 
-    /// `offset` counts listings in Alza's order; pages hold 25 listings.
-    pub async fn search(&self, q: &Query, offset: u64, limit: u64) -> Result<SearchResult, Error> {
-        q.validate()?;
-        if let Some(c) = &q.category {
-            let page = self.category(q.site, c).await?;
+    async fn prepare(&self, q: &Query) -> Result<Resolved, Error> {
+        let category = async {
+            match &q.category {
+                Some(c) => self.category(q.site, c).await.map(|page| Some((c, page))),
+                None => Ok(None),
+            }
+        };
+        let filters = async {
+            match q.needs_filters() {
+                true => self.filters(q.site, q.category.as_ref(), q.text.as_deref()).await.map(Some),
+                false => Ok(None),
+            }
+        };
+        // Joined rather than raced: a bad category must surface as its own error, not as the filters failure it causes.
+        let (category, filters) = tokio::join!(category, filters);
+        if let Some((c, page)) = category? {
             if page.category.section {
                 return Err(Error::InvalidQuery(format!(
                     "`{}` ({}) is a section without its own product list; pick a subcategory from `alza categories {}`",
@@ -211,42 +257,47 @@ impl Client {
             }
             Self::check_sort(q, &page.sorts)?;
         }
-        let resolved = if q.needs_filters() {
-            let filters = self.filters(q.site, q.category.as_ref(), q.text.as_deref()).await?;
-            query::resolve(q, &filters)?
-        } else {
-            Resolved::default()
-        };
+        match filters? {
+            Some(filters) => query::resolve(q, &filters),
+            None => Ok(Resolved::default()),
+        }
+    }
 
-        let mut page_no = offset / PAGE_SIZE + 1;
-        let mut skip = (offset % PAGE_SIZE) as usize;
-        let mut listings: Vec<Listing> = Vec::new();
-        let mut seen = HashSet::new();
-        let mut first: Option<(u64, Option<String>, Vec<_>)> = None;
-        loop {
-            let (page, share_url) = self.page(q, &resolved, page_no).await?;
-            if first.is_none() {
-                if q.category.is_none() {
-                    Self::check_sort(q, &page.sorts)?;
-                }
-                first = Some((page.total, share_url, page.related_categories.clone()));
+    /// `offset` counts listings in Alza's order; pages hold 25 listings. The first page tells how many more are
+    /// needed; those are fetched `concurrency` at a time.
+    pub async fn search(&self, q: &Query, offset: u64, limit: u64, concurrency: usize) -> Result<SearchResult, Error> {
+        q.validate()?;
+        let resolved = self.prepare(q).await?;
+
+        let first_no = offset / PAGE_SIZE + 1;
+        let (mut page, web_url) = self.page(q, &resolved, first_no).await?;
+        if q.category.is_none() {
+            Self::check_sort(q, &page.sorts)?;
+        }
+        let total = page.total;
+        let related_categories = std::mem::take(&mut page.related_categories);
+        let planned_last = offset.saturating_add(limit).min(total).div_ceil(PAGE_SIZE);
+
+        let mut collected =
+            Collected { listings: Vec::new(), seen: HashSet::new(), limit: usize::try_from(limit).unwrap_or(usize::MAX) };
+        let mut more = collected.absorb(page, (offset % PAGE_SIZE) as usize, first_no)?;
+        let mut page_no = first_no + 1;
+        if more && page_no <= planned_last {
+            let mut pages = stream::iter(page_no..=planned_last)
+                .map(|n| self.page(q, &resolved, n))
+                .buffered(concurrency.max(1));
+            while more && let Some(fetched) = pages.next().await {
+                more = collected.absorb(fetched?.0, 0, page_no)?;
+                page_no += 1;
             }
-            let got = page.listings.len();
-            let remaining = limit.saturating_sub(listings.len() as u64) as usize;
-            listings.extend(page.listings.into_iter().skip(skip).filter(|l| seen.insert(l.id)).take(remaining));
-            skip = 0;
-            if listings.len() as u64 >= limit || !page.has_next {
-                break;
-            }
-            if got == 0 {
-                return Err(Error::Parse {
-                    url: format!("page {page_no}"),
-                    reason: "API reported more results but returned an empty page".into(),
-                });
-            }
+        }
+        // Listings repeated across pages leave the planned range short of `limit`.
+        while more {
+            let (page, _) = self.page(q, &resolved, page_no).await?;
+            more = collected.absorb(page, 0, page_no)?;
             page_no += 1;
         }
-        let (total, web_url, related_categories) = first.expect("at least one page fetched");
+        let listings = collected.listings;
         Ok(SearchResult {
             site: q.site,
             query: q.text.as_ref().map(|t| t.trim().to_string()),
@@ -347,5 +398,87 @@ impl Client {
             returned: reviews.len(),
             reviews,
         })
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use reqwest::header::HeaderValue;
+
+    use super::*;
+
+    fn secs(n: u64) -> Option<Duration> {
+        Some(Duration::from_secs(n))
+    }
+
+    #[test]
+    fn retries_429_and_5xx_with_backoff() {
+        assert_eq!(retry_pause(StatusCode::TOO_MANY_REQUESTS, None, 1), secs(1));
+        assert_eq!(retry_pause(StatusCode::BAD_GATEWAY, None, 2), secs(2));
+        assert_eq!(retry_pause(StatusCode::TOO_MANY_REQUESTS, None, MAX_ATTEMPTS), None);
+        assert_eq!(retry_pause(StatusCode::OK, None, 1), None);
+        assert_eq!(retry_pause(StatusCode::FORBIDDEN, secs(5), 1), None);
+    }
+
+    #[test]
+    fn retry_after_stretches_the_pause_or_ends_the_retries() {
+        assert_eq!(retry_pause(StatusCode::TOO_MANY_REQUESTS, secs(7), 1), secs(7));
+        assert_eq!(retry_pause(StatusCode::TOO_MANY_REQUESTS, secs(0), 2), secs(2));
+        assert_eq!(retry_pause(StatusCode::SERVICE_UNAVAILABLE, secs(30), 1), secs(30));
+        assert_eq!(retry_pause(StatusCode::TOO_MANY_REQUESTS, secs(31), 1), None);
+    }
+
+    #[test]
+    fn reads_retry_after_seconds() {
+        let mut headers = HeaderMap::new();
+        assert_eq!(retry_after(&headers), None);
+        headers.insert(RETRY_AFTER, HeaderValue::from_static("12"));
+        assert_eq!(retry_after(&headers), secs(12));
+        headers.insert(RETRY_AFTER, HeaderValue::from_static("Wed, 21 Oct 2026 07:28:00 GMT"));
+        assert_eq!(retry_after(&headers), None);
+    }
+
+    fn page(ids: std::ops::Range<u64>, has_next: bool) -> Page {
+        let body = std::fs::read_to_string(format!("{}/tests/fixtures/search_sk.json", env!("CARGO_MANIFEST_DIR"))).unwrap();
+        let (template, _) = parse::parse_search(&body, Site::Sk).unwrap();
+        let listings = ids.map(|id| Listing { id, ..template.listings[0].clone() }).collect();
+        Page { total: 0, has_next, sorts: Vec::new(), listings, related_categories: Vec::new() }
+    }
+
+    fn collected(limit: usize) -> Collected {
+        Collected { listings: Vec::new(), seen: HashSet::new(), limit }
+    }
+
+    fn ids(c: &Collected) -> Vec<u64> {
+        c.listings.iter().map(|l| l.id).collect()
+    }
+
+    #[test]
+    fn collects_across_pages_until_the_limit() {
+        let mut c = collected(40);
+        assert!(c.absorb(page(0..25, true), 5, 1).unwrap());
+        assert!(!c.absorb(page(25..50, true), 0, 2).unwrap());
+        assert_eq!(ids(&c), (5..45).collect::<Vec<_>>());
+    }
+
+    #[test]
+    fn repeated_listings_do_not_count_towards_the_limit() {
+        let mut c = collected(30);
+        assert!(c.absorb(page(0..25, true), 0, 1).unwrap());
+        assert!(!c.absorb(page(20..45, true), 0, 2).unwrap());
+        assert_eq!(ids(&c), (0..30).collect::<Vec<_>>());
+        let mut c = collected(50);
+        assert!(c.absorb(page(0..25, true), 0, 1).unwrap());
+        assert!(c.absorb(page(20..45, true), 0, 2).unwrap());
+        assert_eq!(c.listings.len(), 45);
+    }
+
+    #[test]
+    fn stops_at_the_last_page_and_rejects_an_empty_one_before_it() {
+        let mut c = collected(100);
+        assert!(!c.absorb(page(0..10, false), 0, 1).unwrap());
+        assert_eq!(c.listings.len(), 10);
+        let mut c = collected(100);
+        assert!(matches!(c.absorb(page(0..0, true), 0, 4), Err(Error::Parse { url, .. }) if url == "page 4"));
     }
 }

@@ -1,20 +1,24 @@
 mod api;
 mod client;
 mod error;
+mod fields;
 mod model;
 mod parse;
 mod query;
+mod throttle;
 
 use std::fmt::Write as _;
-use std::io::{ErrorKind, Write as _};
+use std::io::{ErrorKind, IsTerminal, Write as _};
 use std::process::ExitCode;
 use std::time::Duration;
 
 use clap::{Args, Parser, Subcommand, ValueEnum};
 use serde::Serialize;
+use serde_json::Value;
 
 use client::Client;
 use error::Error;
+use fields::Fields;
 use model::{
     Category, CategoryRef, Condition, FilterKind, Filters, Lang, Listing, Price, Product, ReviewsResult, Site, Sort,
     Stock,
@@ -43,9 +47,12 @@ struct GlobalOpts {
     /// Output format
     #[arg(long, short = 'f', value_enum, default_value_t = Format::Json, global = true)]
     format: Format,
-    /// Minimum delay between HTTP requests in milliseconds
-    #[arg(long, default_value_t = 300, global = true)]
+    /// Sustained delay between HTTP requests in milliseconds, once the burst is spent
+    #[arg(long, default_value_t = 100, global = true)]
     delay_ms: u64,
+    /// Requests allowed back to back before --delay-ms applies; idle time restores them
+    #[arg(long, default_value_t = 8, value_parser = clap::value_parser!(u32).range(1..), global = true)]
+    burst: u32,
     /// Per-request timeout in seconds
     #[arg(long, default_value_t = 30, global = true)]
     timeout: u64,
@@ -53,7 +60,7 @@ struct GlobalOpts {
 
 #[derive(Clone, Copy, ValueEnum)]
 enum Format {
-    /// Single pretty-printed JSON document
+    /// Single JSON document: indented on a terminal, compact when piped
     Json,
     /// One JSON object per line (listings, products, reviews, categories or filters)
     Jsonl,
@@ -72,6 +79,8 @@ enum Command {
         /// Parallel product fetches
         #[arg(long, default_value_t = 4)]
         concurrency: usize,
+        #[command(flatten)]
+        select: Select,
     },
     /// Fetch customer reviews of one product
     Reviews {
@@ -83,11 +92,15 @@ enum Command {
         /// Number of reviews to skip
         #[arg(long, default_value_t = 0)]
         offset: u64,
+        #[command(flatten)]
+        select: Select,
     },
     /// Browse the category tree; without REF lists the top level
     Categories {
         /// Category ref (`ID` or `ID:TYPE:TYPE_ID` as printed in `ref`) or category URL
         category: Option<String>,
+        #[command(flatten)]
+        select: Select,
     },
     /// List the filters (producers, parameters, branches, price range) for a search text or a category
     Filters {
@@ -96,7 +109,29 @@ enum Command {
         /// Category ref or URL
         #[arg(long, short = 'c')]
         category: Option<String>,
+        /// Keep only producers, branches and params containing TEXT in their name, group or a value label,
+        /// ignoring case and diacritics (repeatable)
+        #[arg(long = "match", short = 'm', value_name = "TEXT")]
+        matches: Vec<String>,
     },
+}
+
+#[derive(Args)]
+struct Select {
+    /// Print only these fields of each item (json/jsonl): comma-separated, dotted for nested ones,
+    /// e.g. `id,name,price.amount,availability`
+    #[arg(long, value_delimiter = ',', value_name = "FIELDS")]
+    fields: Vec<String>,
+}
+
+impl Select {
+    fn parse(&self, format: Format) -> Result<Option<Fields>, Error> {
+        let fields = Fields::parse(&self.fields)?;
+        if fields.is_some() && matches!(format, Format::Table) {
+            return Err(Error::InvalidQuery("--fields applies to json and jsonl output, not to the table".into()));
+        }
+        Ok(fields)
+    }
 }
 
 #[derive(Args)]
@@ -148,9 +183,11 @@ struct SearchArgs {
     /// Also fetch every listing's full product details
     #[arg(long)]
     details: bool,
-    /// Parallel product fetches when --details is set
+    /// Parallel requests for result pages and --details product fetches
     #[arg(long, default_value_t = 4)]
     concurrency: usize,
+    #[command(flatten)]
+    select: Select,
 }
 
 #[derive(Serialize)]
@@ -167,12 +204,31 @@ enum FilterLine<'a> {
     Param(&'a model::FilterParam),
 }
 
-fn render<T: Serialize>(format: Format, doc: &T, items: &[impl Serialize]) -> String {
-    match format {
-        Format::Json => serde_json::to_string_pretty(doc).expect("output serializes") + "\n",
-        Format::Jsonl => items.iter().map(|i| serde_json::to_string(i).expect("output serializes") + "\n").collect(),
-        Format::Table => unreachable!("table output is rendered per command"),
+fn json_doc(doc: &impl Serialize) -> String {
+    let out = if std::io::stdout().is_terminal() { serde_json::to_string_pretty(doc) } else { serde_json::to_string(doc) };
+    out.expect("output serializes") + "\n"
+}
+
+fn json_lines(items: &[impl Serialize]) -> String {
+    items.iter().map(|i| serde_json::to_string(i).expect("output serializes") + "\n").collect()
+}
+
+/// `items_key` names the document's item list; without it the document itself is the item or the list of items.
+fn render(format: Format, doc: &impl Serialize, items_key: Option<&str>, fields: Option<&Fields>) -> Result<String, Error> {
+    let mut doc = serde_json::to_value(doc).expect("output serializes");
+    let items = match items_key {
+        Some(key) => doc.get_mut(key).expect("document carries its item list"),
+        None => &mut doc,
+    };
+    if let Some(fields) = fields {
+        *items = fields.project(items)?;
     }
+    Ok(match (format, &*items) {
+        (Format::Jsonl, Value::Array(items)) => json_lines(items),
+        (Format::Jsonl, item) => json_lines(std::slice::from_ref(item)),
+        (Format::Json, _) => json_doc(&doc),
+        (Format::Table, _) => unreachable!("table output is rendered per command"),
+    })
 }
 
 fn money(amount: f64, currency: &str) -> String {
@@ -311,11 +367,12 @@ fn category_scope(raw: Option<&str>, site: Option<Site>) -> Result<(Option<Categ
 
 async fn run(cli: Cli) -> Result<String, Error> {
     let g = &cli.global;
-    let client = Client::new(Duration::from_secs(g.timeout), Duration::from_millis(g.delay_ms), g.lang);
+    let client = Client::new(Duration::from_secs(g.timeout), Duration::from_millis(g.delay_ms), g.burst, g.lang);
     let format = g.format;
 
     let out = match cli.command {
         Command::Search(a) => {
+            let fields = a.select.parse(format)?;
             let (category, site) = category_scope(a.category.as_deref(), g.site)?;
             let q = Query {
                 site,
@@ -333,45 +390,56 @@ async fn run(cli: Cli) -> Result<String, Error> {
                 producers: a.producer,
                 params: a.param,
             };
-            let mut result = client.search(&q, a.offset, a.limit).await?;
+            let mut result = client.search(&q, a.offset, a.limit, a.concurrency).await?;
             if a.details {
                 let items = result.listings.iter().map(|l| (l.id, site)).collect();
                 result.details = Some(client.products(items, a.concurrency).await?);
             }
+            if fields.is_some() {
+                result.related_categories.clear();
+            }
             match (format, &result.details) {
                 (Format::Table, Some(d)) => product_table(d),
                 (Format::Table, None) => listing_table(result.total, &result.listings),
-                (_, Some(d)) => render(format, &result, d),
-                (_, None) => render(format, &result, &result.listings),
+                (_, Some(_)) if fields.is_some() => {
+                    let mut doc = serde_json::to_value(&result).expect("output serializes");
+                    doc.as_object_mut().expect("search result is an object").shift_remove("listings");
+                    render(format, &doc, Some("details"), fields.as_ref())?
+                }
+                (_, Some(_)) => render(format, &result, Some("details"), None)?,
+                (_, None) => render(format, &result, Some("listings"), fields.as_ref())?,
             }
         }
-        Command::Product { products, concurrency } => {
+        Command::Product { products, concurrency, select } => {
+            let fields = select.parse(format)?;
             let items =
                 products.iter().map(|raw| query::parse_product_arg(raw, g.site)).collect::<Result<Vec<_>, _>>()?;
             let products = client.products(items, concurrency).await?;
             match format {
                 Format::Table => product_table(&products),
-                _ if products.len() == 1 => render(format, &products[0], &products),
-                _ => render(format, &products, &products),
+                _ if products.len() == 1 => render(format, &products[0], None, fields.as_ref())?,
+                _ => render(format, &products, None, fields.as_ref())?,
             }
         }
-        Command::Reviews { product, limit, offset } => {
+        Command::Reviews { product, limit, offset, select } => {
+            let fields = select.parse(format)?;
             let (id, site) = query::parse_product_arg(&product, g.site)?;
             let result = client.reviews(site, id, offset, limit).await?;
             match format {
                 Format::Table => reviews_table(&result),
-                _ => render(format, &result, &result.reviews),
+                _ => render(format, &result, Some("reviews"), fields.as_ref())?,
             }
         }
-        Command::Categories { category } => {
+        Command::Categories { category, select } => {
+            let fields = select.parse(format)?;
             let (c, site) = category_scope(category.as_deref(), g.site)?;
             let cat = client.categories(site, &c.unwrap_or(CategoryRef::plain(0))).await?;
             match format {
                 Format::Table => category_table(&cat),
-                _ => render(format, &cat, &cat.children),
+                _ => render(format, &cat, Some("children"), fields.as_ref())?,
             }
         }
-        Command::Filters { query: text, category } => {
+        Command::Filters { query: text, category, matches } => {
             let text = text.map(|t| t.trim().to_string()).filter(|t| !t.is_empty());
             let (c, site) = category_scope(category.as_deref(), g.site)?;
             match (&text, &c) {
@@ -383,10 +451,14 @@ async fn run(cli: Cli) -> Result<String, Error> {
                 }
                 _ => {}
             }
-            let filters = client.filters(site, c.as_ref(), text.as_deref()).await?;
+            let mut filters = client.filters(site, c.as_ref(), text.as_deref()).await?;
+            if !matches.is_empty() {
+                query::narrow(&mut filters, &matches)?;
+            }
             match format {
                 Format::Table => filters_table(&filters),
-                _ => {
+                Format::Json => json_doc(&filters),
+                Format::Jsonl => {
                     let lines: Vec<FilterLine> = filters
                         .producers
                         .iter()
@@ -394,7 +466,7 @@ async fn run(cli: Cli) -> Result<String, Error> {
                         .chain(filters.branches.iter().map(FilterLine::Branch))
                         .chain(filters.params.iter().map(FilterLine::Param))
                         .collect();
-                    render(format, &filters, &lines)
+                    json_lines(&lines)
                 }
             }
         }
@@ -402,7 +474,7 @@ async fn run(cli: Cli) -> Result<String, Error> {
     Ok(out)
 }
 
-#[tokio::main]
+#[tokio::main(flavor = "current_thread")]
 async fn main() -> ExitCode {
     let cli = Cli::parse();
     match run(cli).await {

@@ -1,6 +1,6 @@
 [package]
 name = "alza-cli"
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 description = "Search alza.sk / alza.cz / alza.hu / alza.at / alza.de through the Alza mobile app API, JSON-first for agents"
 authors = ["Version Two s.r.o. <info@versiontwo.sk>", "Mario Chamuty"]
@@ -19,7 +19,11 @@ futures = "0.3"
 regex = "1"
 reqwest = { version = "0.13", default-features = false, features = ["rustls", "gzip", "brotli"] }
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
+serde_json = { version = "1", features = ["preserve_order"] }
 thiserror = "2"
-tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+tokio = { version = "1", features = ["macros", "rt", "sync", "time"] }
+unicode-normalization = "0.1"
 url = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }

@@ -1,6 +1,6 @@
 {
   "name": "alza",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Search Alza (alza.sk, .cz, .hu, .at, .de) products with a bundled CLI: parametric filters, prices, stock, product details and reviews.",
   "author": {
     "name": "Version Two s.r.o.",
