@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<title>Apple - Iphone 13 bazár - Mobily | Bazoš.sk</title>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+<meta name="description" content="Kategória Apple - Iphone 13 bazár. Vyberajte z 1 062 inzerátov. Predaj ľahko a rýchlo na Bazoš.sk. Cez 400 tisíc užívateľov za deň."><meta property="og:title" content="Apple - Iphone 13 bazár - Mobily">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Bazos.sk">
+<meta property="og:description" content="Kategória Apple - Iphone 13 bazár. Vyberajte z 1 062 inzerátov. Predaj ľahko a rýchlo na Bazoš.sk. Cez 400 tisíc užívateľov za deň.">
+<link rel="canonical" href="https://mobil.bazos.sk/apple/20/?hledat=iphone+13&hlokalita=&humkreis=&cenaod=&cenado=&order="><meta property="fb:admins" content="1055875657">
+<meta name="ROBOTS" content="NOINDEX">
+<link rel="stylesheet" href="https://www.bazos.sk/bazos71s.css" type="text/css"><link rel="preload" as="image" href="https://www.bazos.sk/obrazky/bazos.svg">
+<link rel="stylesheet" href="https://www.bazos.sk/bazosprint.css" type="text/css" media="print">
+<link rel="icon" href="https://www.bazos.sk/favicon.svg" type="image/svg+xml">
+<link rel="icon" HREF="https://www.bazos.sk/favicon.ico" sizes="32x32">
+<link rel="apple-touch-icon" href="https://www.bazos.sk/apple-touch-icon.png">
+
+<script async="async" src="https://www.google.com/adsense/search/ads.js"></script>
+<script type="text/javascript" charset="utf-8">
+(function(g,o){g[o]=g[o]||function(){(g[o]['q']=g[o]['q']||[]).push(
+  arguments)},g[o]['t']=1*new Date})(window,'_googCsa');
+</script><script>
+var xhr = new XMLHttpRequest();
+var naseptavac_value = '';
+function naseptavac(value) {
+  if (value=='')  {
+  	naseptavac_value = '';
+  	document.getElementById('vysledek').innerHTML='';
+  	}
+else {
+	if (naseptavac_value == value) {
+		return false;
+	}
+	naseptavac_value = value;
+	setTimeout(function () {
+		if (naseptavac_value != value) {
+			return false;
+		}
+		xhr.onreadystatechange = function() {
+ 		 if (this.readyState == 4 && naseptavac_value == value){
+				document.getElementById('vysledek').innerHTML = this.responseText;
+			}
+ 		 };
+		xhr.open("POST", '/suggest.php');
+		xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+		xhr.send('rubnas=MO&catnas=435&qnas='+encodeURIComponent(naseptavac_value));
+	}, 250);
+}
+}
+
+var naseptavacpsc_value = '';
+function naseptavacpsc(value) {
+  if (value=='')  {
+  	naseptavacpsc_value = '';
+  	document.getElementById('vysledekpsc').innerHTML='<table cellpadding=\"3\" cellspacing=\"0\" class=\"tablenaspsc\"><tr><td class=\"act\" onclick=\"getLocation();\"><b>Inzeráty v okolí</b></td></tr></table>';
+  	}
+else {
+	if (naseptavacpsc_value == value) {
+		return false;
+	}
+	naseptavacpsc_value = value;
+	setTimeout(function () {
+		if (naseptavacpsc_value != value) {
+			return false;
+		}
+		xhr.onreadystatechange = function() {
+ 		 if (this.readyState == 4 && naseptavacpsc_value == value){
+				document.getElementById('vysledekpsc').innerHTML = this.responseText;
+			}
+ 		 };
+		xhr.open("POST", '/suggestpsc.php');
+		xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+		xhr.send('qnaspsc='+encodeURIComponent(naseptavacpsc_value));
+	}, 250);
+}
+}
+
+function getLocation() {
+if (navigator.geolocation) {navigator.geolocation.getCurrentPosition(showPosition);}
+else {document.getElementById('hlokalita').value = '';}
+}
+function showPosition(position) {
+		xhr.onreadystatechange = function() {
+ 		 if (this.readyState == 4){
+				document.getElementById('hlokalita').value = this.responseText;
+				document.forms['formt'].submit();
+			}
+ 		 };
+		xhr.open("POST", '/zip.php');
+		xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+		xhr.send('latitude='+encodeURIComponent(position.coords.latitude)+'&longitude='+encodeURIComponent(position.coords.longitude));
+}
+
+var agent_value = '';
+function agentclick() {
+  if (document.getElementById('agentmail').value=='')  {
+  	document.getElementById("agentmail").focus();
+    return false;
+  	}
+else {
+agent_value = document.getElementById('agentmail').value;
+xhr.onreadystatechange = function() {
+  if (this.readyState == 4){
+				document.getElementById('overlay').innerHTML = this.responseText;
+			}
+  };
+xhr.open("POST", '/agent.php');
+xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+xhr.send('hledat=iphone 13&rubrikav=MO&hlokalita=&humkreis=25&cenaod=&cenado=&cat=435&typ=&agentmail='+encodeURIComponent(agent_value));
+}
+}
+
+function odeslatrequest(value,params) {
+xhr.onreadystatechange = function() {
+  if (this.readyState == 4){
+				document.getElementById('overlay').innerHTML = this.responseText;
+			}
+  };
+xhr.open("POST", value);
+xhr.setRequestHeader('Content-type', 'application/x-www-form-urlencoded');
+xhr.send(params);
+}
+function overlay() {
+	el = document.getElementById("overlay");
+	el.style.display = (el.style.display == "inline") ? "none" : "inline";
+}
+function odeslatakci(postaction,value1,value2,value3) {
+document.getElementById('postaction').value = postaction;
+document.getElementById("postv1").value = value1;
+document.getElementById("postv2").value = value2;
+document.getElementById("postv3").value = value3;
+document.formaction.submit();
+}
+</script>
+</head>
+
+<body>
+
+<div class="sirka">
+
+
+<div class="listalogor">
+<div class="listalogol"><a href="https://www.bazos.sk/" title="Bazos.sk - Inzercia, inzeráty"><img src="https://www.bazos.sk/obrazky/bazos.svg" width="199" height="34" alt="Bazos.sk - Inzercia, inzeráty"></a></div>
+<div class="listalogom"><b>... bazár pre každého</b></div>
+<div class="listalogop"><a href="https://www.bazos.sk/oblubene.php"><b>Obľúbené inzeráty</b></a> <a href="https://www.bazos.sk/moje-inzeraty.php"><b>Moje inzeráty</b></a> <a href="https://www.bazos.sk/pridat-inzerat.php#MO"><b><span class=pridati>Pridať inzerát</span></b></a></div>
+</div>
+<form name="formt" id="formt" method=get >
+<div class="listah">
+<div class="rubriky">
+<b>
+Čo: <span class=vysokoli><span id="vysledek"></span><input type="search" onkeyup="naseptavac(this.value);" id=hledat name=hledat size="17" maxlength="256" value="iphone 13" autocomplete="off" title="Čo? Hľadaný výraz"></span>
+
+<select name="rubriky" onchange='this.form.submit();' title="Vyber rubriku">
+<option value="www">Všetky rubriky</option>
+<option value="auto">Auto</option><option value="deti">Deti</option><option value="dom">Dom a záhrada</option><option value="elektro">Elektro</option><option value="foto">Foto</option><option value="hudba">Hudba</option><option value="knihy">Knihy</option><option value="mobil" selected>Mobily</option><option value="motocykle">Motocykle</option><option value="nabytok">Nábytok</option><option value="oblecenie">Oblečenie</option><option value="pc">PC</option><option value="praca">Práca</option><option value="reality">Reality</option><option value="sluzby">Služby</option><option value="stroje">Stroje</option><option value="sport">Šport</option><option value="vstupenky">Vstupenky</option><option value="zvierata">Zvieratá</option><option value="ostatne">Ostatné</option></select>
+
+PSČ (miesto): <span class=vysokolipsc><span id="vysledekpsc"></span><input type="search" name="hlokalita" id="hlokalita" onkeyup="naseptavacpsc(this.value);" onclick="naseptavacpsc(this.value);" value="" size="5" maxlength="25" autocomplete="off" title="Kde? PSČ (miesto)" style="-webkit-appearance: none;"></span>
+Okolie: <input name="humkreis" title="Okolie v km" value="25" size="3" style="width: 25px;"> km
+Cena od: <input name=cenaod title="Cena od €" maxlength="12" size="4" value=""> - do: <input name=cenado title="Cena do €" maxlength="12" size="4" value=""> €  <input type="submit" name="Submit" value="Hľadať">
+<input type="hidden" name="order" id="order"><input type="hidden" name="crp" id="crp"><input type="hidden" id="kitx" name="kitx" value="ano"></b>
+</div>
+</div>
+</form>
+<div class="drobky"><a href=https://www.bazos.sk/>Hlavná stránka</a>  > <a href="https://mobil.bazos.sk">Mobily</a> > <h1 class="nadpiskategorie">Apple</h1></div>
+<br>
+
+
+<div class="flexmain"><div class="menuleft"><div class="nadpismenu">Kategórie</div>
+<div class="barvalmenu">
+<div class="barvaleva">
+<a href="/apple/"  id=zvyraznenikat>Apple</a>
+<a href="/google/" >Google</a>
+<a href="/huawei/" >Huawei, Honor</a>
+<a href="/motorola/" >Motorola, Lenovo</a>
+<a href="/nokia/" >Nokia, Microsoft</a>
+<a href="/realme/" >Realme</a>
+<a href="/samsung/" >Samsung</a>
+<a href="/ericsson/" >Sony</a>
+<a href="/xiaomi/" >Xiaomi</a>
+<a href="/mobily/" >Ostatné značky</a>
+</div></div>
+<br>
+<div class="nadpismenu">Príslušenstvo</div>
+<div class="barvalmenu">
+<div class="barvaleva">
+<a href="/baterie/" >Batérie</a>
+<a href="/bezdrotove/" >Bezdrôtové telefóny</a>
+<a href="/kabely/" >Dátové kabely</a>
+<a href="/faxy/" >Faxy</a>
+<a href="https://pc.bazos.sk/gps/">GPS navigácia</a>
+<a href="/headsety/" >Headsety</a>
+<a href="/hf/" >HF Sady do auta</a>
+<a href="/smartwatch/" >Inteligentné hodinky</a>
+<a href="/telefony/" >Klasické telefóny</a>
+<a href="/kryty/" >Kryty</a>
+<a href="/nabijacky/" >Nabíjačky</a>
+<a href="/karty/" >Pamäťové karty</a>
+<a href="/ostatne/" >Ostatné</a>
+</div></div>
+</div><div class="maincontent">
+
+
+<div class="listainzerat inzeratyflex">
+<div class="inzeratynadpis"><img src="https://www.bazos.sk/obrazky/list.gif" width="18" height="16" alt="List inzerátov" class=gallerylista> <form name="formgal" id="formgal" method="post" style="display: inline;"><input type="hidden" name="gal" value="g"><input type="image" alt="Submit" src="https://www.bazos.sk/obrazky/gallery.gif" width="18" height="16" class="gallerylist inputgal"></form> Zobrazených 21-60 inzerátov z 1 062</div>
+<div class="inzeratycena"><b><span onclick="document.getElementById('order').value=1;document.forms['formt'].submit();" class="paction">Cena</span></b></div>
+<div class="inzeratylok">Lokalita</div>
+<div class="inzeratyview"><span onclick="document.getElementById('order').value=3;document.forms['formt'].submit();" class="paction">Zobrazenie</span></div>
+</div><form name="formaction" method="post" style="display: inline;"><input type="hidden" id="postaction" name="postaction" value=""><input type="hidden" id="postv1" name="postv1" value=""><input type="hidden" id="postv2" name="postv2" value=""><input type="hidden" id="postv3" name="postv3" value=""></form><button type="button" onclick="odeslatrequest('/agent.php','teloverit=');overlay();">Nové inzeráty e-mailom</button>
+	<div id="overlay">
+     <div></div>
+</div>
+
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197973726/apple-iphone-13-mini-100.php"><img src="https://www.bazos.sk/img/1t/726/197973726.jpg?t=1795817315" class="obrazek" alt="Apple IPhone 13 mini 100%" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197973726/apple-iphone-13-mini-100.php">Apple IPhone 13 mini 100%</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 4.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Predám Apple <b>iphone</b> <b>13</b> mini 128 gb. 
+Zdravie batérie je 100 %. 
+Všetko pekne funguje. 
+Je odhlásený a pripravený pre nového používateľa.
+Okrem batérie na ňom nebolo nič menené ani opravované. 
+Kozmetický stav je 8/10.
+Na displeji má drobné škrabance.
+Na ráme bodky spôsobené prachom.
+Inak nič ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   200 €</span></b></div>
+<div class="inzeratylok">Košice<br>040 01</div>
+<div class="inzeratyview">357 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197973726');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197973726');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16185215','16222852','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197973726');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197959995/iphone-13-pro-space-white-128gb.php"><img src="https://www.bazos.sk/img/1t/995/197959995.jpg?t=1795782770" class="obrazek" alt="iPhone 13 Pro Space White 128GB" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197959995/iphone-13-pro-space-white-128gb.php">iPhone 13 Pro Space White 128GB</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 4.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>redávam <b>iphone</b> <b>13</b> pro v bielej farbe bez akýchkoľvek známok používania. Je v zachovalom stave. Batéria má 88%. Na mobile všetko funguje. Prídite si ho vyskúšať osobne. Kontakt: 0900 000 000</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   320 €</span></b></div>
+<div class="inzeratylok">Nitra<br>949 01</div>
+<div class="inzeratyview">139 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197959995');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197959995');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16057056','16052206','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197959995');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197539325/apple-iphone-13-128gb-100-zdravie-baterky.php"><img src="https://www.bazos.sk/img/1t/325/197539325.jpg?t=1796029706" class="obrazek" alt="Apple iPhone 13 128GB 100% Zdravie baterky" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197539325/apple-iphone-13-128gb-100-zdravie-baterky.php">Apple iPhone 13 128GB 100% Zdravie baterky</a></h2><span class=velikost10> - <span title="TOP 3x Platí do 4.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Predám komplet funkčný Apple <b>iphone</b> <b>13</b> 128GB s ochranným krytom,  nabíjačkou a datovy kabel.
+Stav batérie - vymenená 100%. iCloud odhlaseny a Mobil zresetovany, pripraveny pre noveho majitela. Nie výmena. KONEČNÁ CENA. Dá sa poslať aj na dobierku.</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   240 €</span></b></div>
+<div class="inzeratylok">Bratislava<br>821 06</div>
+<div class="inzeratyview">1364 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197539325');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197539325');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','0','16065746','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197539325');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197930385/iphone-13-black-128gb-nova-original-bat100-top-stav.php"><img src="https://www.bazos.sk/img/1t/385/197930385.jpg?t=1795703334" class="obrazek" alt="Iphone 13 BLACK 128GB NOVA ORIGINAL BAT.100% TOP STAV" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197930385/iphone-13-black-128gb-nova-original-bat100-top-stav.php">Iphone 13 BLACK 128GB NOVA ORIGINAL BAT.100% TOP STAV</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 3.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Predám <b>iphone</b> <b>13</b> 128 GB v elegantnej čiernej farbe. Telefón je v perfektnom stave . má originálnu Apple batériu s kapacitou 100%, čo je veľká výhoda.
+
+🔥 Prečo <b>iphone</b> <b>13</b>?
+
+<b>iphone</b> <b>13</b> je stále jeden z najvyhľadávanejších modelov Apple. Je rýchly, spoľahlivý a ideálny na prácu, sociálne siete, fotenie,  ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   279 €</span></b></div>
+<div class="inzeratylok">Košice<br>040 01</div>
+<div class="inzeratyview">153 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197930385');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197930385');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','0','16113948','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197930385');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197544836/apple-iphone-13-pro.php"><img src="https://www.bazos.sk/img/1t/836/197544836.jpg?t=1795793980" class="obrazek" alt="Apple Iphone 13 pro" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197544836/apple-iphone-13-pro.php">Apple Iphone 13 pro</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 3.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Zdravím, 
+
+Ponúkam na predaj <b>iphone</b> <b>13</b> pro, nosený v ochrannom púzdre, s nalepeným ochranným sklom. Pamäť je 128 GB. Batéria je pôvodná a má kapacitu 83%. <b>iphone</b> je odhlásený z iCloud a zresetovaný do pôvodných nastavení. S mobilom predávam aj obaly na fotke a originálnu krabicu. Dôvod predaja, mo ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   260 €</span></b></div>
+<div class="inzeratylok">Bratislava<br>811 03</div>
+<div class="inzeratyview">479 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197544836');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197544836');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','18222832','18585906','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197544836');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197915918/novy-iphone-18-pro-max-silver-zaruka-2-roky-sklo-obal.php"><img src="https://www.bazos.sk/img/1t/918/197915918.jpg?t=1795677935" class="obrazek" alt="Novy iPhone 18 Pro Max Silver zaruka 2 roky + sklo, obal" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197915918/novy-iphone-18-pro-max-silver-zaruka-2-roky-sklo-obal.php">Novy iPhone 18 Pro Max Silver zaruka 2 roky + sklo, obal</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 3.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Vymenim alebo predam novy, 4 dni pouzivany <b>iphone</b> 18 Pro Max Silver 256gb kupeny v o2. Komplet balenie, faktura, uz nalepene ochranne sklo + ochranny kryt (obycajny). Mam aj original Apple ochranne kryty - ak chcete original Apple obal, tak kus dam k telefonu za 30€.
+
+Iba osobne stretnutie v Brati ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">  1 340 €</span></b></div>
+<div class="inzeratylok">Bratislava<br>851 05</div>
+<div class="inzeratyview">375 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197915918');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197915918');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16180922','18481345','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197915918');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197903336/iphone-13-pro-256gb.php"><img src="https://www.bazos.sk/img/1t/336/197903336.jpg?t=1795678315" class="obrazek" alt="iPhone 13 pro 256GB 100% batéria" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197903336/iphone-13-pro-256gb.php">iPhone 13 pro 256GB 100% batéria</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 3.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Predám Apple <b>iphone</b> <b>13</b> Pro 256GB vo výbornom stave, minimálne známky používania. Predávam ho s dátovým káblom a náhradným ochranným sklom.
+Stav batérie: vymenená, zdravie 100% 
+OEM diel, takže fungujú všetky funkcie.
+iCloud je odhlásený a mobil resetovaný. 
+O výmenu nemám záujem.</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   350 €</span></b></div>
+<div class="inzeratylok">Nitra<br>951 13</div>
+<div class="inzeratyview">335 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197903336');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197903336');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','18791388','19260230','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197903336');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197894156/apple-iphone-13-pro-bateria-100.php"><img src="https://www.bazos.sk/img/1t/156/197894156.jpg?t=1795677220" class="obrazek" alt="Apple iPhone 13 Pro | Batéria 100%|" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197894156/apple-iphone-13-pro-bateria-100.php">Apple iPhone 13 Pro | Batéria 100%|</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 3.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Telefón je plne funkčný, odhlásený z iCloudu a pripravený pre nového majiteľa. Najväčšou výhodou je úplne nová batéria so 100 % zdravím, takže telefón vydrží bez problémov celý deň ako nový kus.
+
+Stav a príslušenstvo:
+ Všetky funkcie vrátane Face ID, True Tone a fotoaparátov fungujú na 100 %
+ K tele ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   300 €</span></b></div>
+<div class="inzeratylok">Michalovce<br>071 01</div>
+<div class="inzeratyview">305 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197894156');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197894156');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16196016','16174023','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197894156');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197545448/iphone-13-pro-macbook-13inch.php"><img src="https://www.bazos.sk/img/1t/448/197545448.jpg?t=1795640459" class="obrazek" alt="iPhone 13 pro MacBook 13inch" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197545448/iphone-13-pro-macbook-13inch.php">iPhone 13 pro MacBook 13inch</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 2.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Predám <b>iphone</b> <b>13</b> pro 25GB s novou batériou a displejom. Top stav
+MacBook Air (<b>13</b> inch 2014)
+Spolu 370€ 
+Len SMS
+</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   370 €</span></b></div>
+<div class="inzeratylok">Bratislava<br>841 05</div>
+<div class="inzeratyview">289 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197545448');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197545448');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','18223694','17460099','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197545448');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197895568/iphone-13-pro.php"><img src="https://www.bazos.sk/img/1t/568/197895568.jpg?t=1796017830" class="obrazek" alt="Iphone 13 pro" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197895568/iphone-13-pro.php">Iphone 13 pro</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 2.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Ponúkam plne funkčný <b>iphone</b> <b>13</b> Pro s úložiskom 128 GB a 100 % zdravím batérie.
+
+Displej je bez akýchkoľvek škrabancov. Po celý čas som na ňom používal ochranné sklo, takže je vo veľmi peknom stave. Zadná strana je na tom o niečo horšie, no pri používaní mi to vôbec neprekážalo, keďže som telefón n ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   200 €</span></b></div>
+<div class="inzeratylok">Prešov<br>080 05</div>
+<div class="inzeratyview">465 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197895568');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197895568');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','0','16170327','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197895568');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197878441/iphone-13.php"><img src="https://www.bazos.sk/img/1t/441/197878441.jpg?t=1796080288" class="obrazek" alt="iPhone 13" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197878441/iphone-13.php">iPhone 13</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 2.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Predám <b>iphone</b> <b>13</b>, 128GB vo veľmi dobrom stave. Zdravie batérie: 78%
+Mám k nemu originál balenie (môžem pribaliť aj kryty)</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   230 €</span></b></div>
+<div class="inzeratylok">Bratislava<br>831 02</div>
+<div class="inzeratyview">328 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197878441');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197878441');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','18753718','19215014','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197878441');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197754559/iphone-13-128gb-810-nova-zaruka.php"><img src="https://www.bazos.sk/img/1t/559/197754559.jpg?t=1795601164" class="obrazek" alt="Iphone 13 128GB, 8/10, 🔋 Nová, ZÁRUKA" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197754559/iphone-13-128gb-810-nova-zaruka.php">Iphone 13 128GB, 8/10, 🔋 Nová, ZÁRUKA</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 2.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Dobrý deň, ponúkam na predaj tento <b>iphone</b> s novou bateriou, model <b>13</b>, stav B, farba Starlight, kapacita pamate 128gb, zdravie baterie 100%. Plnefunkcny.
+
+Detailnejší vizuálny opis:
+Displej - B
+Rám - B
+Zadok - B
+
+Kategórie podľa vizuálneho stavu:
+A+ - bez známok používania
+A - minimálne znám ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   229 €</span></b></div>
+<div class="inzeratylok">Ružomberok<br>034 06</div>
+<div class="inzeratyview">341 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197754559');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197754559');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16204689','16427447','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197754559');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197754515/iphone-13-128gb-9510-100-zaruka.php"><img src="https://www.bazos.sk/img/1t/515/197754515.jpg?t=1795601146" class="obrazek" alt="Iphone 13 128GB, 9,5/10, 🔋100%, ZÁRUKA" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197754515/iphone-13-128gb-9510-100-zaruka.php">Iphone 13 128GB, 9,5/10, 🔋100%, ZÁRUKA</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 2.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Dobrý deň, ponúkam na predaj tento <b>iphone</b> s novou bateriou, model 1, stav A+, farba Midnight, kapacita pamate 128gb, zdravie baterie 100%. Plnefunkcny.
+
+Detailnejší vizuálny opis:
+Displej - A+
+Rám - A
+Zadok - A+
+
+Kategórie podľa vizuálneho stavu:
+A+ - bez známok používania
+A - minimálne zná ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   269 €</span></b></div>
+<div class="inzeratylok">Ružomberok<br>034 01</div>
+<div class="inzeratyview">261 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197754515');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197754515');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16204689','16427447','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197754515');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197515913/iphone-13-mini-256gb-810-nova-zaruka.php"><img src="https://www.bazos.sk/img/1t/913/197515913.jpg?t=1795588488" class="obrazek" alt="Iphone 13 mini 256GB, 8/10, 🔋 Nová, ZÁRUKA" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197515913/iphone-13-mini-256gb-810-nova-zaruka.php">Iphone 13 mini 256GB, 8/10, 🔋 Nová, ZÁRUKA</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 2.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Dobrý deň, ponúkam na predaj tento <b>iphone</b> s novou bateriou, model <b>13</b> mini, stav B, farba Blue, kapacita pamate 256gb, zdravie baterie 100%. Plnefunkcny.
+
+Detailnejší vizuálny opis:
+Displej - B
+Rám - B
+Zadok - B
+
+Kategórie podľa vizuálneho stavu:
+A+ - bez známok používania
+A - minimálne znám ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   279 €</span></b></div>
+<div class="inzeratylok">Ružomberok<br>034 81</div>
+<div class="inzeratyview">324 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197515913');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197515913');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16204689','16427447','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197515913');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197873863/iphone-13-256gb-white-nova-bateria-100-zdravie.php"><img src="https://www.bazos.sk/img/1t/863/197873863.jpg?t=1795549236" class="obrazek" alt="iPhone 13 256GB WHITE NOVÁ BATÉRIA 100% ZDRAVIE" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197873863/iphone-13-256gb-white-nova-bateria-100-zdravie.php">iPhone 13 256GB WHITE NOVÁ BATÉRIA 100% ZDRAVIE</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 1.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Dobrý deň, predám originál Apple <b>iphone</b> <b>13</b> 256GB WHITE. Stav iPhonu je ako na foto , plne funkčný v super stave. Je v pôvodnom originálnom stave, len s novou batériou. Displej bol s ochranným sklom používaný, takže je bez poškodení.
+
+Kryty na foto viem vymeniť za iných farieb.
+
+✅Odhlásený z AppleID  ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   279 €</span></b></div>
+<div class="inzeratylok">Námestovo<br>029 01</div>
+<div class="inzeratyview">330 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197873863');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197873863');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16076796','16133133','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197873863');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197583646/iphone-17-pro-256-gb-oranzova-kryt-zaruka-2027-top-stav.php"><img src="https://www.bazos.sk/img/1t/646/197583646.jpg?t=1795685387" class="obrazek" alt="iPhone 17 Pro 256 GB oranžová + kryt / Záruka 2027/ Top stav" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197583646/iphone-17-pro-256-gb-oranzova-kryt-zaruka-2027-top-stav.php">iPhone 17 Pro 256 GB oranžová + kryt / Záruka 2027/ Top stav</a></h2><span class=velikost10> - <span title="TOP 2x Platí do 1.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Predám prémiový <b>iphone</b> 17 Pro s kapacitou 256 GB v krásnej oranžovej farbe. 
+
+Stav: Telefón je v absolútne 100% technickom aj vizuálnom stave, nosený v puzdre. Displej aj telo bez poškodení cely čas nosený v skle a obale.
+
+Batéria: Maximálna kapacita 100 % (183 cyklov).
+
+Záruka: Obmedzená záruka pla ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">V texte</span></b></div>
+<div class="inzeratylok">Bratislava<br>851 02</div>
+<div class="inzeratyview">1148 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197583646');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197583646');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','17848146','18657895','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197583646');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197502510/iphone-13-pro-512gb.php"><img src="https://www.bazos.sk/img/1t/510/197502510.jpg?t=1795528360" class="obrazek" alt="iPhone 13 pro 512GB" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197502510/iphone-13-pro-512gb.php">iPhone 13 pro 512GB</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 1.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Predám <b>iphone</b> <b>13</b> pro Sierra blue, 512 GB, kapacita batérie 95%. Batéria bola menená za originál v iStore 8.1.2026. Doklad na požiadanie. Vo veľmi dobrom stave. Bez poškodenia. Nosený v ochrannom púzdre s ochranným sklom.</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   370 €</span></b></div>
+<div class="inzeratylok">Zvolen<br>960 01</div>
+<div class="inzeratyview">315 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197502510');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197502510');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','0','18510080','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197502510');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197712092/apple-iphone-13-pro-128gb-alpine-green-kompletne-balenie.php"><img src="https://www.bazos.sk/img/1t/092/197712092.jpg?t=1795517158" class="obrazek" alt="Apple iPhone 13 Pro 128GB Alpine Green – Kompletné balenie" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/197712092/apple-iphone-13-pro-128gb-alpine-green-kompletne-balenie.php">Apple iPhone 13 Pro 128GB Alpine Green – Kompletné balenie</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 1.12. 2026" class="ztop">TOP</span> - [1.12. 2026]</span><br>
+<div class=popis>Ponúkam na predaj Apple <b>iphone</b> <b>13</b> Pro v 128 GB verzii.
+​Stav: Bežné známky používania (drobné škrabance od bežného nosenia, displej aj fotoaparáty sú plne funkčné, bez prasklín).
+​Zdravie batérie: 80 % (pôvodná batéria, drží stabilne).
+​Príslušenstvo: Originálna krabička a originálny nabíjací kábel. ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   320 €</span></b></div>
+<div class="inzeratylok">Prešov<br>080 01</div>
+<div class="inzeratyview">311 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197712092');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197712092');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','18492848','18904494','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197712092');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198076293/iphone-13-pro-s-novou-bateriou-ma-100-percentne-zdravie-tele.php"><img src="https://www.bazos.sk/img/1t/293/198076293.jpg" class="obrazek" alt="Iphone 13 Pro s novou bateriou ma 100 percentne zdravie tele" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/198076293/iphone-13-pro-s-novou-bateriou-ma-100-percentne-zdravie-tele.php">Iphone 13 Pro s novou bateriou ma 100 percentne zdravie tele</a></h2><span class=velikost10> - [1.12. 2026]</span><br>
+<div class=popis><b>iphone</b> <b>13</b> Pro s novou bateriou ma 100 percentne zdravie telefon ma len jemne znamky pouzivania ale ramik a zadnyk kryt je v Top stave bol noseny v kryte telefon s nabijacim kablom bratislava len osobne cena pevna 0900 000 000</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   320 €</span></b></div>
+<div class="inzeratylok">Bratislava<br>821 08</div>
+<div class="inzeratyview">5 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198076293');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198076293');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','0','16003217','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198076293');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198075242/vymenim-iphone-13-pro-256gb-gold.php"><img src="https://www.bazos.sk/img/1t/242/198075242.jpg" class="obrazek" alt="Vymenim IPhone  13 Pro 256gb gold" width="170" height="128"></a>
+<h2 class=nadpis><a href="/inzerat/198075242/vymenim-iphone-13-pro-256gb-gold.php">Vymenim IPhone  13 Pro 256gb gold</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Predám <b>iphone</b> <b>13</b> Pro v zlatej farbe (Gold), 256 GB.
+
+• Predná strana – dobrom stave 
+• Zadné sklo – popraskané
+• Fotoaparáty – kozmetické známky používania v okolí
+• Telefón predávam v stave podľa fotografií
+• zdravie baterie 100
+
+Vhodný na opravu alebo pre niekoho, komu neprekáža poškodený zadný kr ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   200 €</span></b></div>
+<div class="inzeratylok">Veľký Krtíš<br>990 01</div>
+<div class="inzeratyview">31 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198075242');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198075242');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','18968016','19468008','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198075242');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+<div id="container_one" class="container"></div>
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198074997/iphone-13-128gb-white-nova-bateria-100.php"><img src="https://www.bazos.sk/img/1t/997/198074997.jpg" class="obrazek" alt="iPhone 13 128GB WHITE NOVÁ BATÉRIA 100%" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198074997/iphone-13-128gb-white-nova-bateria-100.php">iPhone 13 128GB WHITE NOVÁ BATÉRIA 100%</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Dobrý deň, predám originál Apple <b>iphone</b> <b>13</b> 128GB WHITE. Stav iPhonu je ako na fotkách , plne funkčný v originál stave len s novou batériou. Nosený bol v kryte.
+
+✅Odhlásený z AppleID a vyresetovaný
+✅Odblokovaný na SIM všetkých operátorov 
+✅Nová Batéria so super zdravím 100%
+✅Funkčné FaceID
+✅Komplet p ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   249 €</span></b></div>
+<div class="inzeratylok">Námestovo<br>029 01</div>
+<div class="inzeratyview">24 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198074997');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198074997');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16076796','16133133','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198074997');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198074984/iphone-13-pro-128gb-sierra-blue.php"><img src="https://www.bazos.sk/img/1t/984/198074984.jpg?t=1796073974" class="obrazek" alt="iPhone 13 Pro 128GB Sierra Blue" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198074984/iphone-13-pro-128gb-sierra-blue.php">iPhone 13 Pro 128GB Sierra Blue</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Predám <b>iphone</b> <b>13</b> Pro 128GB Sierra Blue s kompletným balením a dokladom o kúpe. Zdravie batérie 77%, veľmi zachovalý stav, od nová nosený v púzdre a s nalepeným ochranným sklom. Len osobný odber.</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   269 €</span></b></div>
+<div class="inzeratylok">Liptovský Mikuláš<br>033 01</div>
+<div class="inzeratyview">63 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198074984');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198074984');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','19063579','19581528','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198074984');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198074963/predam-iphone-13-red-ba-tt-nr.php"><img src="https://www.bazos.sk/img/1t/963/198074963.jpg" class="obrazek" alt="Predám iPhone 13 Red, BA TT NR" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198074963/predam-iphone-13-red-ba-tt-nr.php">Predám iPhone 13 Red, BA TT NR</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Predám nasledovný telefon
+Menena batéria v marci (neoriginal)
+Inak všetko povodne 
+Stav vidieť na foto</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   130 €</span></b></div>
+<div class="inzeratylok">Šaľa<br>927 05</div>
+<div class="inzeratyview">34 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198074963');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198074963');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','0','18685738','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198074963');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198074842/iphone-13-pro-max-256gb-100-bateria.php"><img src="https://www.bazos.sk/img/1t/842/198074842.jpg" class="obrazek" alt="iPhone 13 Pro Max – 256GB - 100% batéria" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198074842/iphone-13-pro-max-256gb-100-bateria.php">iPhone 13 Pro Max – 256GB - 100% batéria</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Predám <b>iphone</b> <b>13</b> Pro Max v čiernej farbe  s kapacitou 256GB.
+
+📱 Plne funkčný
+🔹 Nová batéria - 100% zdravie
+🔹 Odhlásený a pripravený pre nového majiteľa
+🔹 K telefónu je kábel
+
+💰 Cena: 330 €
+📍 Osobne v Bratislave.</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   330 €</span></b></div>
+<div class="inzeratylok">Bratislava<br>851 02</div>
+<div class="inzeratyview">31 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198074842');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198074842');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16007749','16026148','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198074842');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198074579/apple-iphone-13-midnight-128gb.php"><img src="https://www.bazos.sk/img/1t/579/198074579.jpg" class="obrazek" alt="Apple iPhone 13, Midnight 128GB" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198074579/apple-iphone-13-midnight-128gb.php">Apple iPhone 13, Midnight 128GB</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Predám Apple <b>iphone</b> <b>13</b> 128 GB vo farbe Midnight.
+
+Telefón bol používaný prevažne ako pracovný telefón na telefonovanie a bežné používanie, stále nosený v obale.
+
+Stav:
+- všetky funkcie 100 % funkčné (fotoaparát, FaceID... )
+- zdravie batérie: 79 %
+- displej je chránený nalepeným ochranným skl ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   200 €</span></b></div>
+<div class="inzeratylok">Bratislava<br>821 09</div>
+<div class="inzeratyview">32 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198074579');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198074579');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16440564','16549737','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198074579');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198074563/iphone-13.php"><img src="https://www.bazos.sk/img/1t/563/198074563.jpg" class="obrazek" alt="Iphone 13" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198074563/iphone-13.php">Iphone 13</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Owner locked <b>iphone</b> <b>13</b> na diely alebo staci len vymenit zakladnu dosku</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   50 €</span></b></div>
+<div class="inzeratylok">Košice<br>040 11</div>
+<div class="inzeratyview">35 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198074563');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198074563');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16741930','16293921','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198074563');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198074256/iphone-13-128gb-biely-kompletne-balenie.php"><img src="https://www.bazos.sk/img/1t/256/198074256.jpg" class="obrazek" alt="Iphone 13 128GB biely. Kompletné balenie" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198074256/iphone-13-128gb-biely-kompletne-balenie.php">Iphone 13 128GB biely. Kompletné balenie</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Predám <b>iphone</b> <b>13</b> 128 GB. K telefónu je komplet príslušenstvo, nový kryt a nové ochranné sklo. Nebol nikdy opravovaný ani rozoberaný. Záruku už samozrejme nemá. Face ID a všetko ostatné funguje bezproblémovo. Možnosť odskúšať pri kúpe. Batéria 83% vydrží v pohode celý deň. Jemne známky používania sú  ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   190 €</span></b></div>
+<div class="inzeratylok">Topoľčany<br>955 01</div>
+<div class="inzeratyview">28 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198074256');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198074256');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16040741','16437563','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198074256');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198073925/iphone-13-pro-max-silver-256gb.php"><img src="https://www.bazos.sk/img/1t/925/198073925.jpg" class="obrazek" alt="iPhone 13 Pro Max Silver 256GB" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198073925/iphone-13-pro-max-silver-256gb.php">iPhone 13 Pro Max Silver 256GB</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Predám <b>iphone</b> <b>13</b> Pro Max Silver 256GB, bez poškodenia, nosený v obale s ochranným sklom + krabička s novým káblom.</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   370 €</span></b></div>
+<div class="inzeratylok">Považská Bystrica<br>017 01</div>
+<div class="inzeratyview">28 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198073925');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198073925');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','0','19579394','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198073925');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198073832/iphone-13.php"><img src="https://www.bazos.sk/img/1t/832/198073832.jpg" class="obrazek" alt="Iphone 13" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198073832/iphone-13.php">Iphone 13</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Predam <b>iphone</b> <b>13</b> tmavomodrý
+128gb
+Zdravie baterie 84%
+Bez škrabancov a iných poškodení, bol vždy v púzdre a s ochranným sklom
+
+Iba osobny odber alebo platba vopred</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   270 €</span></b></div>
+<div class="inzeratylok">Banská Štiavnica<br>969 81</div>
+<div class="inzeratyview">23 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198073832');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198073832');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','19023664','19534286','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198073832');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198073550/iphone-13-pro-max-128-gb-stav-ako-novy.php"><img src="https://www.bazos.sk/img/1t/550/198073550.jpg" class="obrazek" alt="Iphone 13 pro max 128 GB Stav ako nový" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198073550/iphone-13-pro-max-128-gb-stav-ako-novy.php">Iphone 13 pro max 128 GB Stav ako nový</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Ponúkam na predaj <b>iphone</b> v bezchybnom stave, kompletne bez známok používania. Batéria má kapacitu 100 %. K telefónu pridám krabičku, kábel, nalepené sklíčko + 1 náhradné,1 kryt 
+​📞 Kontakt: 0900 000 000 (volať / písať SMS)
+</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   320 €</span></b></div>
+<div class="inzeratylok">Trnava<br>917 01</div>
+<div class="inzeratyview">30 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198073550');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198073550');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16461136','16575971','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198073550');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198073496/kupim-iphone-13-alebo-14-pro.php"><img src="https://www.bazos.sk/img/1t/496/198073496.jpg?t=1796069536" class="obrazek" alt="Kupim Iphone 13 alebo 14 Pro" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198073496/kupim-iphone-13-alebo-14-pro.php">Kupim Iphone 13 alebo 14 Pro</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Kupim <b>iphone</b> <b>13</b> pro alebo 14 pro , len 100% stav a len s krabicou</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   300 €</span></b></div>
+<div class="inzeratylok">Bratislava<br>841 01</div>
+<div class="inzeratyview">31 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198073496');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198073496');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16010030','16052354','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198073496');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/197470902/predam-apple-iphone-13-pro-256-gb-gold-zlaty.php"><img src="https://www.bazos.sk/img/1t/902/197470902.jpg?t=1795463818" class="obrazek" alt="Predám Apple iPhone 13 Pro 256 GB – Gold (zlatý)" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/197470902/predam-apple-iphone-13-pro-256-gb-gold-zlaty.php">Predám Apple iPhone 13 Pro 256 GB – Gold (zlatý)</a></h2><span class=velikost10> - <span title="TOP 1x Platí do 30.11. 2026" class="ztop">TOP</span> - [30.11. 2026]</span><br>
+<div class=popis>Predám Apple <b>iphone</b> <b>13</b> Pro s kapacitou 256 GB v elegantnej zlatej farbe.
+
+Telefón je používaný, ale vo veľmi dobrom, zachovalom stave, bez škrabancov a viditeľných poškodení.
+
+Parametre a stav:
+
+- Model: <b>iphone</b> <b>13</b> Pro
+- Pamäť: 256 GB
+- Farba: Gold (zlatá)
+- Zdravie batérie: 85 %
+- Plne fun ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   299 €</span></b></div>
+<div class="inzeratylok">Pezinok<br>902 01</div>
+<div class="inzeratyview">325 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','197470902');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','197470902');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','0','16047394','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','197470902');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198072878/iphone-13-128-gb.php"><img src="https://www.bazos.sk/img/1t/878/198072878.jpg" class="obrazek" alt="iPhone 13 128 GB" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198072878/iphone-13-128-gb.php">iPhone 13 128 GB</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Predám zachovalý <b>iphone</b> <b>13</b> s internou kapacitou 128GB v prevedení Midnight. Telefón je plne funkčný, od nova nosený v púzdre s nalepeným ochranným sklom. Momentálne je na ňom nalepené antiSPY tvrdené sklo, ktoré stmavuje obrazovku pri pohľade z boku. Ku telefonu dávam množstvo obalov. Pri prevzatí b ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   220 €</span></b></div>
+<div class="inzeratylok">Zvolen<br>960 01</div>
+<div class="inzeratyview">36 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198072878');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198072878');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16025333','16086046','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198072878');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198072589/iphone-13-256-pro-max-256gb.php"><img src="https://www.bazos.sk/img/1t/589/198072589.jpg" class="obrazek" alt="Iphone 13 256 pro max 256GB" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198072589/iphone-13-256-pro-max-256gb.php">Iphone 13 256 pro max 256GB</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Bezchybny stav
+Kryci obal a sklo
+Aktualizovany najnovsi iOS 27.2.1
+Bateria 89% 
+Preferujem sms
+</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   350 €</span></b></div>
+<div class="inzeratylok">Bratislava<br>811 09</div>
+<div class="inzeratyview">35 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198072589');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198072589');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','19059546','19576627','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198072589');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198071952/predam-iphone-13-128gb-0900000000.php"><img src="https://www.bazos.sk/img/1t/952/198071952.jpg" class="obrazek" alt="Predám iPhone 13 128gb 0900 000 000" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198071952/predam-iphone-13-128gb-0900000000.php">Predám iPhone 13 128gb 0900 000 000</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Predám <b>iphone</b> <b>13</b> 128gb 0918<b>13</b>2843</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   240 €</span></b></div>
+<div class="inzeratylok">Hlohovec<br>920 01</div>
+<div class="inzeratyview">35 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198071952');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198071952');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16114892','16235540','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198071952');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198071818/predam-iphone-13-256gb.php"><img src="https://www.bazos.sk/img/1t/818/198071818.jpg?t=1796065712" class="obrazek" alt="PREDÁM IPHONE 13 256GB" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198071818/predam-iphone-13-256gb.php">PREDÁM IPHONE 13 256GB</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Predám <b>iphone</b> <b>13</b>. 256GB
+
+stav ako nový, celý čas nosený v obale a ochrannom skle
+
+nový kábel na nabíjanie
+
+-treba vymeniť baterku, svieti servis, má 79%
+
+Prosím kontaktovať najskôr SMS (kvôli práci nemám čas telefonovať)</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   189 €</span></b></div>
+<div class="inzeratylok">Trenčín<br>911 01</div>
+<div class="inzeratyview">42 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198071818');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198071818');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16424148','16529137','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198071818');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198071635/apple-iphone-6-lcd-displej-tianma-multipack.php"><img src="https://www.bazos.sk/img/1t/635/198071635.jpg" class="obrazek" alt="Apple iPhone 6 - LCD DISPLEJ TiaNMA- MULTIPACK" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198071635/apple-iphone-6-lcd-displej-tianma-multipack.php">Apple iPhone 6 - LCD DISPLEJ TiaNMA- MULTIPACK</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Ponúkam na predaj lcd displej Apple <b>iphone</b> 6 - LCD DISPLEJ TianMA - MULTIPACK
+
+!!!! KONTAKTOVAŤ PROSÍM DENNODENNE TELEFONICKY V ČASE 08:00-18:00 HOD.AK NEDVÍHAM,ALEBO SOM NEDOSTUPNÝ ZAVOLÁM NASPÄŤ,PRÍPADNE E-MAILOM.NA SMS NEODPOVEDÁM NESTÍHAM !!!!
+
+!!!! NA SMS NEODPOVEDÁM,NESTÍHAM !!!!
+
+-pošto ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   15 €</span></b></div>
+<div class="inzeratylok">Bardejov<br>085 01</div>
+<div class="inzeratyview">18 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198071635');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198071635');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16157880','19394306','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198071635');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198071308/vymenim-predam-iphone-13-pro-256-gb.php"><img src="https://www.bazos.sk/img/1t/308/198071308.jpg" class="obrazek" alt="Vymenim / Predam iPhone 13 Pro 256 GB" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198071308/vymenim-predam-iphone-13-pro-256-gb.php">Vymenim / Predam iPhone 13 Pro 256 GB</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Telefon je v super stave:
+- displej bez skrabanca
+- 256 GB
+- 120 HZ displej
+- zdravie baterie 88 % bezproblemovy chod
+- neblokovany
+- k mobilu kryt, nove ochranne sklo, krabicka kabel
+- mobil je plne funkcny v bezproblemovom stave
+- neblokovany na ziadneho operatora
+
+Mozna vymena za PC, notebook, ha ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   330 €</span></b></div>
+<div class="inzeratylok">Spišská Nová Ves<br>052 01</div>
+<div class="inzeratyview">43 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198071308');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198071308');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','16001715','17782014','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198071308');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198070708/iphone-13.php"><img src="https://www.bazos.sk/img/1t/708/198070708.jpg" class="obrazek" alt="iPhone 13" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198070708/iphone-13.php">iPhone 13</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Predám <b>iphone</b> <b>13</b> 128 GB vo výbornom stave, ako nový. Telefón je bez škrabancov, vždy nosený v ochrannom kryte a s ochranným sklom, takže je veľmi zachovalý. Zdravie batérie je 84 %. Telefón je odhlásený a pripravený pre nového majiteľa. K telefónu pridám originálnu krabičku, nabíjací kábel, ochranné ...</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   320 €</span></b></div>
+<div class="inzeratylok">Trenčín<br>911 01</div>
+<div class="inzeratyview">31 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198070708');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198070708');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','0','16400018','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198070708');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+
+<div class="inzeraty inzeratyflex">
+<div class="inzeratynadpis"><a href="/inzerat/198070469/povodna-baterka-98-predam-iphone-13-128gb.php"><img src="https://www.bazos.sk/img/1t/469/198070469.jpg" class="obrazek" alt="Pôvodná Baterka 98% Predam IPhone 13 128GB" width="170" height="128" loading="lazy"></a>
+<h2 class=nadpis><a href="/inzerat/198070469/povodna-baterka-98-predam-iphone-13-128gb.php">Pôvodná Baterka 98% Predam IPhone 13 128GB</a></h2><span class=velikost10> - [30.11. 2026]</span><br>
+<div class=popis>Predam <b>iphone</b> <b>13</b> 128GB vo veľmi dobrom stave všetko povodnom stave zdravie batérie 98% prislusenstvo krabica telefón ochrany obal USB kábel cena 250 pevna</div><br><br>
+</div>
+<div class="inzeratycena"><b><span translate="no">   250 €</span></b></div>
+<div class="inzeratylok">Nové Zámky<br>940 02</div>
+<div class="inzeratyview">31 x</div>
+<div class="inzeratyakce">
+<span onclick="odeslatakci('spam','198070469');return false;" class="akce paction">Označiť zlý inzerát</span> <span onclick="odeslatakci('category','198070469');return false;" class="akce paction">Chybnú kategóriu</span> <span onclick="odeslatakci('rating','0','16367189','Predajca');return false;" class="akce paction">Ohodnotiť užívateľa</span> <span onclick="odeslatakci('edit','198070469');return false;" class="akce paction">Zmazať/Upraviť/Topovať</span>
+</div>
+</div>
+<div id="container_two" class="container"></div><script type="text/javascript" charset="utf-8">
+var pageOptions = {
+  'pubId': 'pub-3645948300403337',
+  'query' : "iphone 13",
+  "channel": "4622775456",  'linkTarget' : '_blank',
+  'personalizedAds' : false,
+  'adsafe': 'medium',
+  'ivt': false,
+'styleId' : '6171314811',  'adPage': 1,
+  'hl': 'sk'
+};
+
+var adblock1 = {
+  'container': 'container_one',
+  'width': 'auto',
+  'maxTop' : 2
+};
+
+var adblock2 = {
+  'container': 'container_two',
+  'width': 'auto',
+  'number' : 2
+};
+
+_googCsa('ads', pageOptions, adblock1, adblock2);</script>
+
+<br><div class="strankovani">Stránka: <a href="/apple/?hledat=iphone+13&hlokalita=&humkreis=25&cenaod=&cenado=&order="><b>Predošlá</b></a> <a href="/apple/?hledat=iphone+13&hlokalita=&humkreis=25&cenaod=&cenado=&order=">1</a> <a href="/apple/40/?hledat=iphone+13&hlokalita=&humkreis=25&cenaod=&cenado=&order=">2</a> <a href="/apple/80/?hledat=iphone+13&hlokalita=&humkreis=25&cenaod=&cenado=&order=">3</a> <a href="/apple/120/?hledat=iphone+13&hlokalita=&humkreis=25&cenaod=&cenado=&order=">4</a> <a href="/apple/160/?hledat=iphone+13&hlokalita=&humkreis=25&cenaod=&cenado=&order=">5</a> <a href="/apple/200/?hledat=iphone+13&hlokalita=&humkreis=25&cenaod=&cenado=&order=">6</a> <a href="/apple/240/?hledat=iphone+13&hlokalita=&humkreis=25&cenaod=&cenado=&order=">7</a> <a href="/apple/280/?hledat=iphone+13&hlokalita=&humkreis=25&cenaod=&cenado=&order=">8</a> <a href="/apple/80/?hledat=iphone+13&hlokalita=&humkreis=25&cenaod=&cenado=&order="><b>Ďalšia</b></a></div><br><br><br>
+
+
+</div></div><br>
+
+&copy;2026 Bazoš - <b>Inzercia, bazár Apple</b><br>
+<a href="https://www.bazos.sk/pomoc.php">Pomoc</a>, <a href="https://www.bazos.sk/otazky.php">Otázky</a>, <a href="https://www.bazos.sk/hodnotenie.php">Hodnotenie</a>, <a href="https://www.bazos.sk/kontakt.php">Kontakt</a>, <a href="https://www.bazos.sk/reklama.php">Reklama</a>, <a href="https://www.bazos.sk/podmienky.php">Podmienky</a>, <a href="https://www.bazos.sk/ochrana-udajov.php">Ochrana údajov</a>, <span onclick="odeslatakci('rss','&cat=435&humkreis=25&hledat=iphone+13');return false;" class="paction">RSS</span>, <form name="formvkm" id="formvkm" method="post" style="display: inline;"><input type="hidden" name="vkm" value="m"><input type="submit" class="vkm" value="Mobilná verzia"></form><br>
+
+Inzeráty Mobily celkom: <b>19649</b>, za 24 hodín: <b>1531</b><br><br>
+<a href="https://www.bazos.sk/mapa-kategorie.php">Mapa kategórií</a>, <a href="https://mobil.bazos.sk/mapa-search.php">Najvyhľadávanejšie výrazy</a>
+<br>
+Krajiny: <a href="https://mobil.bazos.sk">Slovensko</a>, <a href="https://mobil.bazos.cz">Česká republika</a>, <a href="https://telefon.bazos.pl">Poľsko</a>, <a href="https://handy.bazos.at">Rakúsko</a>
+<br>
+<br>
+</div>
+
+<script src="https://www.bazos.sk/cookie-consent.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+cookieconsent.run({"notice_banner_type":"simple","consent_type":"express","palette":"light","language":"sk","page_load_consent_levels":["strictly-necessary"],"notice_banner_reject_button_hide":false,"preferences_center_close_button_hide":false,"page_refresh_confirmation_buttons":false,"cookie_domain": "bazos.sk"});
+});
+</script>
+<a href="#" id="open_preferences_center"> </a>
+
+<!-- Google tag (gtag.js) -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-HLZSNE9Z0C"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+
+  gtag('config', 'G-HLZSNE9Z0C');
+</script>
+
+</body>
+</html>

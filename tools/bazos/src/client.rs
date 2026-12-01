@@ -1,4 +1,3 @@
-use std::collections::HashSet;
 use std::time::Duration;
 
 use futures::{StreamExt, TryStreamExt, stream};
@@ -8,9 +7,10 @@ use tokio::time::Instant;
 use url::Url;
 
 use crate::error::Error;
-use crate::model::{Ad, Category, Listing, SearchResult, Site};
+use crate::model::{Ad, Category, SearchPage, SearchResult, Site};
+use crate::pager::{Pager, page_offset};
 use crate::parse;
-use crate::query::{PAGE_SIZE, Query};
+use crate::query::Query;
 
 const USER_AGENT: &str =
     "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36";
@@ -80,65 +80,47 @@ impl Client {
         Ok(f)
     }
 
-    /// `offset` counts raw site positions (TOP listings included), so it maps directly onto bazos pages.
+    async fn search_page(&self, query: &Query, url: &Url, check_subcategory: bool) -> Result<SearchPage, Error> {
+        let f = self.get(url).await?;
+        let http_error = || Error::Http { status: f.status.as_u16(), url: url.to_string() };
+        // Category paths answer 404 around a regular, empty result page for offsets past the last listing.
+        let is_result_page = f.status.is_success() || f.status == StatusCode::NOT_FOUND;
+        if !is_result_page {
+            return Err(http_error());
+        }
+        let parse_error = |reason| {
+            if f.status.is_success() { Error::Parse { url: url.to_string(), reason } } else { http_error() }
+        };
+        let doc = parse::document(&f.body);
+        if check_subcategory {
+            let menu = parse::parse_subcategories(&doc, &f.url).map_err(parse_error)?;
+            query.check_subcategory(&menu)?;
+        }
+        parse::parse_search(&doc, &f.url).map_err(parse_error)
+    }
+
+    /// `offset` counts raw site positions (TOP listings included).
     pub async fn search(&self, query: &Query, offset: u64, limit: u64, exclude_top: bool) -> Result<SearchResult, Error> {
         query.validate()?;
-        if let (Some(category), Some(sub)) = (&query.category, &query.subcategory) {
-            let subs = self.subcategories(query.site, category).await?;
-            let sub = sub.trim_matches('/');
-            let (own, foreign): (Vec<&Category>, Vec<&Category>) = subs.iter().partition(|s| &s.category == category);
-            let matches = own.iter().any(|s| s.slug == sub || s.slug.starts_with(&format!("{sub}/")));
-            if !matches {
-                if let Some(f) = foreign.iter().find(|s| s.slug == sub) {
-                    return Err(Error::InvalidQuery(format!(
-                        "subcategory `{sub}` belongs to category `{}`: use --category {} --subcategory {sub}",
-                        f.category, f.category
-                    )));
-                }
-                let known: Vec<&str> = own.iter().map(|s| s.slug.as_str()).collect();
-                return Err(Error::InvalidQuery(format!(
-                    "unknown subcategory `{sub}` in `{category}`; valid: {}",
-                    known.join(", ")
-                )));
-            }
-        }
-        let mut page_offset = offset / PAGE_SIZE * PAGE_SIZE;
-        let mut skip = (offset - page_offset) as usize;
-        let mut listings: Vec<Listing> = Vec::new();
-        let mut seen = HashSet::new();
-        let mut total = None;
-
-        while (listings.len() as u64) < limit {
-            let url = query.page_url(page_offset);
-            let f = self.get_ok(&url).await?;
-            let page = parse::parse_search(&f.body, &f.url)
-                .map_err(|reason| Error::Parse { url: url.to_string(), reason })?;
-            total.get_or_insert(page.total);
-            let got = page.listings.len();
-            let remaining = (limit as usize) - listings.len();
-            let fresh = page
-                .listings
-                .into_iter()
-                .skip(skip)
-                .filter(|l| !(exclude_top && l.top))
-                .filter(|l| seen.insert(l.id))
-                .take(remaining);
-            listings.extend(fresh);
-            skip = 0;
-            page_offset += PAGE_SIZE;
-            // Bazos serves short pages mid-results (e.g. 19 of 20), so only an empty page means the end.
-            if got == 0 || page_offset >= page.total {
+        let mut pager = Pager::new(offset, limit, exclude_top);
+        let mut check_subcategory = query.subcategory.is_some();
+        loop {
+            let url = query.page_url(pager.next_offset());
+            let page = self.search_page(query, &url, check_subcategory).await?;
+            check_subcategory = false;
+            let more = pager.accept(page).map_err(|reason| Error::Parse { url: url.to_string(), reason })?;
+            if !more {
                 break;
             }
         }
 
         Ok(SearchResult {
             site: query.site,
-            first_page_url: query.page_url(offset / PAGE_SIZE * PAGE_SIZE).to_string(),
-            total: total.unwrap_or(0),
+            first_page_url: query.page_url(page_offset(offset)).to_string(),
+            total: pager.total,
             offset,
-            returned: listings.len(),
-            listings,
+            returned: pager.listings.len(),
+            listings: pager.listings,
             details: None,
         })
     }
@@ -177,6 +159,7 @@ impl Client {
         }
         let url = Url::parse(&format!("https://{category}.bazos.{}/", site.tld())).unwrap();
         let f = self.get_ok(&url).await?;
-        parse::parse_subcategories(&f.body, &f.url).map_err(|reason| Error::Parse { url: url.to_string(), reason })
+        parse::parse_subcategories(&parse::document(&f.body), &f.url)
+            .map_err(|reason| Error::Parse { url: url.to_string(), reason })
     }
 }

@@ -1,9 +1,10 @@
 use url::Url;
 
 use crate::error::Error;
-use crate::model::{Site, Sort};
+use crate::model::{Category, Site, Sort};
 
-pub const PAGE_SIZE: u64 = 20;
+/// Category paths answer HTTP 404 (around an otherwise normal page) for offsets off this grid.
+pub const OFFSET_STEP: u64 = 20;
 
 #[derive(Debug, Clone)]
 pub struct Query {
@@ -49,9 +50,27 @@ impl Query {
         Ok(())
     }
 
-    /// `offset` must be a multiple of PAGE_SIZE; bazos paginates in fixed 20-item pages.
+    /// Bazos redirects an unknown subcategory to the whole category instead of failing, so the
+    /// subcategory has to be checked against the menu of the page that actually came back.
+    pub fn check_subcategory(&self, menu: &[Category]) -> Result<(), Error> {
+        let (Some(category), Some(sub)) = (&self.category, &self.subcategory) else { return Ok(()) };
+        let sub = sub.trim_matches('/');
+        let (own, foreign): (Vec<&Category>, Vec<&Category>) = menu.iter().partition(|s| &s.category == category);
+        if own.iter().any(|s| s.slug == sub || s.slug.starts_with(&format!("{sub}/"))) {
+            return Ok(());
+        }
+        if let Some(f) = foreign.iter().find(|s| s.slug == sub) {
+            return Err(Error::InvalidQuery(format!(
+                "subcategory `{sub}` belongs to category `{}`: use --category {} --subcategory {sub}",
+                f.category, f.category
+            )));
+        }
+        let known: Vec<&str> = own.iter().map(|s| s.slug.as_str()).collect();
+        Err(Error::InvalidQuery(format!("unknown subcategory `{sub}` in `{category}`; valid: {}", known.join(", "))))
+    }
+
     pub fn page_url(&self, offset: u64) -> Url {
-        debug_assert_eq!(offset % PAGE_SIZE, 0);
+        debug_assert_eq!(offset % OFFSET_STEP, 0);
         let tld = self.site.tld();
         let mut url = match &self.category {
             None => Url::parse(&format!("https://www.bazos.{tld}/search.php")).unwrap(),
@@ -140,5 +159,30 @@ mod tests {
         assert!(Query { price_min: Some(5), price_max: Some(1), ..base() }.validate().is_err());
         assert!(Query { radius_km: Some(5), ..base() }.validate().is_err());
         assert!(base().validate().is_ok());
+    }
+
+    fn menu_entry(category: &str, slug: &str) -> Category {
+        Category {
+            category: category.into(),
+            slug: slug.into(),
+            name: slug.into(),
+            url: format!("https://{category}.bazos.sk/{slug}/"),
+        }
+    }
+
+    #[test]
+    fn subcategory_is_checked_against_the_menu() {
+        let menu = [menu_entry("reality", "prodam/byt"), menu_entry("reality", "pronajmu/byt"), menu_entry("pc", "gps")];
+        let query = |sub: &str| Query { category: Some("reality".into()), subcategory: Some(sub.into()), ..base() };
+
+        assert!(query("prodam/byt").check_subcategory(&menu).is_ok());
+        assert!(query("/prodam/byt/").check_subcategory(&menu).is_ok());
+        assert!(query("prodam").check_subcategory(&menu).is_ok());
+        assert!(base().check_subcategory(&menu).is_ok());
+
+        let unknown = query("prod").check_subcategory(&menu).unwrap_err().to_string();
+        assert!(unknown.contains("valid: prodam/byt, pronajmu/byt"), "{unknown}");
+        let foreign = query("gps").check_subcategory(&menu).unwrap_err().to_string();
+        assert!(foreign.contains("--category pc --subcategory gps"), "{foreign}");
     }
 }

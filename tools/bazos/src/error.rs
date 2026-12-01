@@ -10,7 +10,7 @@ pub enum Error {
     AdGone { status: u16, url: String },
     #[error("HTTP {status} from {url}")]
     Http { status: u16, url: String },
-    #[error("request to {url} failed: {source}")]
+    #[error("request to {url} failed")]
     Transport {
         url: String,
         #[source]
@@ -18,6 +18,8 @@ pub enum Error {
     },
     #[error("unexpected page structure at {url}: {reason}")]
     Parse { url: String, reason: String },
+    #[error("writing output failed")]
+    Output(#[source] std::io::Error),
 }
 
 impl Error {
@@ -29,11 +31,13 @@ impl Error {
             Error::Http { .. } => "http_error",
             Error::Transport { .. } => "transport_error",
             Error::Parse { .. } => "parse_error",
+            Error::Output(_) => "output_error",
         }
     }
 
     pub fn exit_code(&self) -> i32 {
         match self {
+            Error::Output(_) => 1,
             Error::InvalidQuery(_) | Error::InvalidAdUrl(_) => 2,
             Error::AdGone { .. } => 3,
             Error::Http { .. } | Error::Transport { .. } => 4,

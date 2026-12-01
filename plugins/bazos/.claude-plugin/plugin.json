@@ -1,6 +1,6 @@
 {
   "name": "bazos",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Search and read bazos.sk / bazos.cz classified ads with a bundled CLI (filters, locations, prices, full ad details).",
   "author": {
     "name": "Version Two s.r.o.",

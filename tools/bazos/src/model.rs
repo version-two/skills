@@ -111,10 +111,70 @@ pub struct Ad {
     pub images: Vec<String>,
 }
 
-#[derive(Debug, Clone, PartialEq, Serialize)]
+/// `start..end` is the zero-based window of site positions this page covers, as stated by its counter.
+#[derive(Debug, Clone, PartialEq)]
 pub struct SearchPage {
     pub total: u64,
+    pub start: u64,
+    pub end: u64,
     pub listings: Vec<Listing>,
+}
+
+pub type Nested = &'static [(&'static str, &'static [&'static str])];
+
+impl Price {
+    pub const FIELDS: &[&str] = &["raw", "kind", "amount", "currency"];
+}
+
+impl Breadcrumb {
+    pub const FIELDS: &[&str] = &["name", "url"];
+}
+
+impl Listing {
+    pub const NESTED: Nested = &[("price", Price::FIELDS)];
+    pub const FIELDS: &[&str] = &[
+        "id",
+        "url",
+        "category",
+        "title",
+        "snippet",
+        "price",
+        "location",
+        "postal_code",
+        "views",
+        "date",
+        "top",
+        "thumbnail",
+    ];
+}
+
+impl Ad {
+    pub const NESTED: Nested =
+        &[("price", Price::FIELDS), ("category", Breadcrumb::FIELDS), ("subcategory", Breadcrumb::FIELDS)];
+    pub const FIELDS: &[&str] = &[
+        "id",
+        "url",
+        "site",
+        "title",
+        "description",
+        "price",
+        "date",
+        "top",
+        "seller_name",
+        "location",
+        "postal_code",
+        "latitude",
+        "longitude",
+        "views",
+        "category",
+        "subcategory",
+        "images",
+    ];
+}
+
+impl Category {
+    pub const NESTED: Nested = &[];
+    pub const FIELDS: &[&str] = &["category", "slug", "name", "url"];
 }
 
 #[derive(Debug, Clone, Serialize)]
